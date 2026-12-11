@@ -101,3 +101,5 @@ rule-providers:
   - "RULE-SET,Microsoft,Default Proxy"
   - "DOMAIN-SUFFIX,zenmux.ai,Default Proxy"
   - "DOMAIN-KEYWORD,huggingface,Default Proxy"
+  - "DOMAIN-SUFFIX,openrouter.ai,Default Proxy"
+  - "DOMAIN-KEYWORD,openrouter,Default Proxy"

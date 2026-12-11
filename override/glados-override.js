@@ -113,6 +113,8 @@ function main(config) {
   };
 
   // ===== 添加规则（插入到最前面） =====
+  config.rules.unshift("DOMAIN-KEYWORD,openrouter,Default Proxy");
+  config.rules.unshift("DOMAIN-SUFFIX,openrouter.ai,Default Proxy");
   config.rules.unshift("DOMAIN-KEYWORD,huggingface,Default Proxy");
   config.rules.unshift("DOMAIN-SUFFIX,zenmux.ai,Default Proxy");
   config.rules.unshift("RULE-SET,Microsoft,Default Proxy");
