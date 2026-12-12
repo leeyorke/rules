@@ -112,27 +112,38 @@ function main(config) {
     type: "http",
   };
 
-  // ===== 添加规则（插入到最前面） =====
-  config.rules.unshift("RULE-SET,Microsoft,Default Proxy");
-  config.rules.unshift("RULE-SET,Google,Default Proxy");
-  config.rules.unshift("RULE-SET,Gemini,Default Proxy");
-  config.rules.unshift("RULE-SET,OpenAI,Default Proxy");
-  config.rules.unshift("RULE-SET,Grok,Default Proxy");
-  config.rules.unshift("RULE-SET,Copilot,Default Proxy");
-  config.rules.unshift("RULE-SET,Media,Default Proxy");
-  config.rules.unshift("RULE-SET,Twitter,Default Proxy");
-  config.rules.unshift("RULE-SET,Reject,REJECT");
-  config.rules.unshift("RULE-SET,Direct,DIRECT");
-  config.rules.unshift("RULE-SET,ChinaMedia,DIRECT");
-  config.rules.unshift("RULE-SET,Video,DIRECT");
-  config.rules.unshift("DOMAIN-SUFFIX,exp-tas.com,REJECT");
-  config.rules.unshift("DOMAIN-SUFFIX,events.data.microsoft.com,REJECT");
-  config.rules.unshift("DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT");
-  config.rules.unshift("DOMAIN-SUFFIX,bing.com,Default Proxy");
-  config.rules.unshift("DOMAIN-KEYWORD,openrouter,Default Proxy");
-  config.rules.unshift("DOMAIN-SUFFIX,openrouter.ai,Default Proxy");
-  config.rules.unshift("DOMAIN-KEYWORD,huggingface,Default Proxy");
-  config.rules.unshift("DOMAIN-SUFFIX,zenmux.ai,Default Proxy");
+  // ===== 添加规则（非 RULE-SET 规则插到 RULE-SET 规则上面） =====
+  if (!Array.isArray(config.rules)) {
+    config.rules = [];
+  }
+
+  // RULE-SET 规则集规则
+  config.rules.unshift(
+    "RULE-SET,Video,DIRECT",
+    "RULE-SET,ChinaMedia,DIRECT",
+    "RULE-SET,Direct,DIRECT",
+    "RULE-SET,Reject,REJECT",
+    "RULE-SET,Twitter,Default Proxy",
+    "RULE-SET,Media,Default Proxy",
+    "RULE-SET,Copilot,Default Proxy",
+    "RULE-SET,Grok,Default Proxy",
+    "RULE-SET,OpenAI,Default Proxy",
+    "RULE-SET,Gemini,Default Proxy",
+    "RULE-SET,Google,Default Proxy",
+    "RULE-SET,Microsoft,Default Proxy",
+  );
+
+  // 普通规则（域名 / 关键词等），插到最前面，优先级高于 RULE-SET
+  config.rules.unshift(
+    "DOMAIN-SUFFIX,zenmux.ai,Default Proxy",
+    "DOMAIN-KEYWORD,huggingface,Default Proxy",
+    "DOMAIN-SUFFIX,openrouter.ai,Default Proxy",
+    "DOMAIN-KEYWORD,openrouter,Default Proxy",
+    "DOMAIN-SUFFIX,bing.com,Default Proxy",
+    "DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT",
+    "DOMAIN-SUFFIX,events.data.microsoft.com,REJECT",
+    "DOMAIN-SUFFIX,exp-tas.com,REJECT",
+  );
 
   return config;
 }

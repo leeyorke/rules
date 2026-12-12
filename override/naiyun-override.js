@@ -22,9 +22,16 @@ function main(config) {
     type: "http",
   };
 
-  // ===== 添加规则（插入到最前面） =====
-  config.rules.unshift("RULE-SET,Media,🌍 国外媒体");
-  config.rules.unshift("RULE-SET,Copilot,🤖 AI服务");
+  // ===== 添加规则（非 RULE-SET 规则插到 RULE-SET 规则上面） =====
+  if (!Array.isArray(config.rules)) {
+    config.rules = [];
+  }
+
+  // RULE-SET 规则集规则
+  config.rules.unshift(
+    "RULE-SET,Copilot,🤖 AI服务",
+    "RULE-SET,Media,🌍 国外媒体",
+  );
 
   return config;
 }

@@ -67,17 +67,32 @@ function main(config) {
     type: "http",
   };
 
-  // ===== 添加规则（插入到最前面） =====
-  config.rules.unshift("GEOIP,CN,DIRECT");
-  config.rules.unshift("RULE-SET,ChinaCompanyIp,DIRECT");
-  config.rules.unshift("RULE-SET,ChinaDomain,DIRECT");
-  config.rules.unshift("RULE-SET,ChinaMedia,DIRECT");
-  config.rules.unshift("RULE-SET,Reject,REJECT");
-  config.rules.unshift("RULE-SET,Direct,DIRECT");
-  config.rules.unshift("DOMAIN,dns.msftncsi.com,DIRECT");
-  config.rules.unshift("DOMAIN,www.msftconnecttest.com,DIRECT");
-  config.rules.unshift("DOMAIN-SUFFIX,msftncsi.com,DIRECT");
-  config.rules.unshift("DOMAIN-SUFFIX,msftconnecttest.com,DIRECT");
+  // ===== 添加规则（非 RULE-SET 规则插到 RULE-SET 规则上面） =====
+  if (!Array.isArray(config.rules)) {
+    config.rules = [];
+  }
+
+  // IP 类规则（GEOIP / IP-CIDR 等），保持在 RULE-SET 之后
+  config.rules.unshift(
+    "GEOIP,CN,DIRECT",
+  );
+
+  // RULE-SET 规则集规则
+  config.rules.unshift(
+    "RULE-SET,Direct,DIRECT",
+    "RULE-SET,Reject,REJECT",
+    "RULE-SET,ChinaMedia,DIRECT",
+    "RULE-SET,ChinaDomain,DIRECT",
+    "RULE-SET,ChinaCompanyIp,DIRECT",
+  );
+
+  // 普通规则（域名 / 关键词等），插到最前面，优先级高于 RULE-SET
+  config.rules.unshift(
+    "DOMAIN-SUFFIX,msftconnecttest.com,DIRECT",
+    "DOMAIN-SUFFIX,msftncsi.com,DIRECT",
+    "DOMAIN,www.msftconnecttest.com,DIRECT",
+    "DOMAIN,dns.msftncsi.com,DIRECT",
+  );
 
   return config;
 }

@@ -10,6 +10,54 @@ import yaml
 from pathlib import Path
 from typing import Optional
 
+# 规则分组：数字越小越靠前（优先级越高）
+GROUP_PLAIN = 0  # 普通规则：DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、PROCESS-NAME 等
+GROUP_RULE_SET = 1  # RULE-SET 规则集
+GROUP_IP = 2  # IP 类规则：GEOIP、IP-CIDR、IP-ASN 等，保持在 RULE-SET 之后
+GROUP_FALLBACK = 3  # 兜底规则：MATCH / FINAL，必须留在最后
+
+# IP 类规则的关键字（这些规则通常应该排在域名规则 / 规则集之后）
+IP_TYPE_KEYWORDS = {
+    "GEOIP",
+    "SRC-GEOIP",
+    "IP-CIDR",
+    "IP-CIDR6",
+    "IP6-CIDR",
+    "SRC-IP-CIDR",
+    "SRC-IP-CIDR6",
+    "IP-ASN",
+    "SRC-IP-ASN",
+}
+
+
+def rule_group(rule: str) -> int:
+    """按规则类型分组，保证「非 RULE-SET 规则在 RULE-SET 规则上面」。
+
+    - 域名 / 关键词 / 进程等普通规则 → 最前，优先级最高
+    - RULE-SET → 其次
+    - GEOIP / IP-CIDR 等 IP 类规则 → 排在 RULE-SET 之后（否则会抢在 REJECT 规则集前面）
+    - MATCH / FINAL → 永远最后
+    """
+    keyword = str(rule).split(",", 1)[0].strip().upper()
+    if keyword in ("MATCH", "FINAL"):
+        return GROUP_FALLBACK
+    if keyword in IP_TYPE_KEYWORDS:
+        return GROUP_IP
+    if keyword == "RULE-SET":
+        return GROUP_RULE_SET
+    return GROUP_PLAIN
+
+
+def split_rules(rules: list) -> dict:
+    """稳定分组：同组内保持 YAML 中的书写顺序。
+
+    返回 {GROUP_PLAIN: [...], GROUP_RULE_SET: [...], GROUP_IP: [...], GROUP_FALLBACK: [...]}
+    """
+    groups = {GROUP_PLAIN: [], GROUP_RULE_SET: [], GROUP_IP: [], GROUP_FALLBACK: []}
+    for rule in rules:
+        groups[rule_group(rule)].append(rule)
+    return groups
+
 
 def convert_yaml_to_js(yaml_content: str) -> str:
     data = yaml.safe_load(yaml_content)
@@ -43,15 +91,40 @@ def convert_yaml_to_js(yaml_content: str) -> str:
         js_lines.append("  };")
         js_lines.append("")
 
-    # 写入 rules（倒序 unshift，保证顺序和优先级正确）
-    js_lines.append("  // ===== 添加规则（插入到最前面） =====")
-    if rules:
-        for rule in reversed(rules):
-            js_lines.append(f'  config.rules.unshift("{rule}");')
-    else:
-        js_lines.append("  // 没有规则需要添加")
-
+    # 写入 rules：分四段 unshift，后 unshift 的在上层，
+    # 因此最终顺序是「普通规则 → RULE-SET → IP 类规则 → 兜底规则 → 原有规则」，
+    # 即非 RULE-SET 的域名类规则一定在 RULE-SET 规则上面。
+    js_lines.append("  // ===== 添加规则（非 RULE-SET 规则插到 RULE-SET 规则上面） =====")
+    js_lines.append("  if (!Array.isArray(config.rules)) {")
+    js_lines.append("    config.rules = [];")
+    js_lines.append("  }")
     js_lines.append("")
+
+    groups = split_rules(rules)
+    sections = [
+        (GROUP_FALLBACK, "兜底规则（MATCH / FINAL），保持在最后"),
+        (GROUP_IP, "IP 类规则（GEOIP / IP-CIDR 等），保持在 RULE-SET 之后"),
+        (GROUP_RULE_SET, "RULE-SET 规则集规则"),
+        (GROUP_PLAIN, "普通规则（域名 / 关键词等），插到最前面，优先级高于 RULE-SET"),
+    ]
+    emitted = False
+    for group_id, title in sections:
+        group_rules = groups[group_id]
+        if not group_rules:
+            continue
+        emitted = True
+        js_lines.append(f"  // {title}")
+        js_lines.append("  config.rules.unshift(")
+        for rule in group_rules:
+            # 转义反斜杠和双引号，避免生成非法 JS
+            escaped = str(rule).replace("\\", "\\\\").replace('"', '\\"')
+            js_lines.append(f'    "{escaped}",')
+        js_lines.append("  );")
+        js_lines.append("")
+
+    if not emitted:
+        js_lines.append("  // 没有规则需要添加")
+        js_lines.append("")
     js_lines.append("  return config;")
     js_lines.append("}")
 
