@@ -87,6 +87,14 @@ rule-providers:
     type: http
 
 +rules:
+  - "DOMAIN-SUFFIX,zenmux.ai,Default Proxy"
+  - "DOMAIN-KEYWORD,huggingface,Default Proxy"
+  - "DOMAIN-SUFFIX,openrouter.ai,Default Proxy"
+  - "DOMAIN-KEYWORD,openrouter,Default Proxy"
+  - "DOMAIN-SUFFIX,bing.com,Default Proxy"
+  - "DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT"
+  - "DOMAIN-SUFFIX,events.data.microsoft.com,REJECT"
+  - "DOMAIN-SUFFIX,exp-tas.com,REJECT"
   - "RULE-SET,Video,DIRECT"
   - "RULE-SET,ChinaMedia,DIRECT"
   - "RULE-SET,Direct,DIRECT"
@@ -99,7 +107,3 @@ rule-providers:
   - "RULE-SET,Gemini,Default Proxy"
   - "RULE-SET,Google,Default Proxy"
   - "RULE-SET,Microsoft,Default Proxy"
-  - "DOMAIN-SUFFIX,zenmux.ai,Default Proxy"
-  - "DOMAIN-KEYWORD,huggingface,Default Proxy"
-  - "DOMAIN-SUFFIX,openrouter.ai,Default Proxy"
-  - "DOMAIN-KEYWORD,openrouter,Default Proxy"

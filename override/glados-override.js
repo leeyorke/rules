@@ -113,10 +113,6 @@ function main(config) {
   };
 
   // ===== 添加规则（插入到最前面） =====
-  config.rules.unshift("DOMAIN-KEYWORD,openrouter,Default Proxy");
-  config.rules.unshift("DOMAIN-SUFFIX,openrouter.ai,Default Proxy");
-  config.rules.unshift("DOMAIN-KEYWORD,huggingface,Default Proxy");
-  config.rules.unshift("DOMAIN-SUFFIX,zenmux.ai,Default Proxy");
   config.rules.unshift("RULE-SET,Microsoft,Default Proxy");
   config.rules.unshift("RULE-SET,Google,Default Proxy");
   config.rules.unshift("RULE-SET,Gemini,Default Proxy");
@@ -129,6 +125,14 @@ function main(config) {
   config.rules.unshift("RULE-SET,Direct,DIRECT");
   config.rules.unshift("RULE-SET,ChinaMedia,DIRECT");
   config.rules.unshift("RULE-SET,Video,DIRECT");
+  config.rules.unshift("DOMAIN-SUFFIX,exp-tas.com,REJECT");
+  config.rules.unshift("DOMAIN-SUFFIX,events.data.microsoft.com,REJECT");
+  config.rules.unshift("DOMAIN-SUFFIX,delivery.mp.microsoft.com,DIRECT");
+  config.rules.unshift("DOMAIN-SUFFIX,bing.com,Default Proxy");
+  config.rules.unshift("DOMAIN-KEYWORD,openrouter,Default Proxy");
+  config.rules.unshift("DOMAIN-SUFFIX,openrouter.ai,Default Proxy");
+  config.rules.unshift("DOMAIN-KEYWORD,huggingface,Default Proxy");
+  config.rules.unshift("DOMAIN-SUFFIX,zenmux.ai,Default Proxy");
 
   return config;
 }
